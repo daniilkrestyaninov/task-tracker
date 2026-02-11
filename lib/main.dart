@@ -3,12 +3,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:google_fonts/google_fonts.dart'; // Красивые шрифты
 import 'package:intl/intl.dart'; // Для форматирования дат
 
-// ИМПОРТ ВАШЕГО ЭКРАНА ФОКУСА
-// Если IDE подчеркивает красным, проверьте путь к файлу
+// ИМПОРТ ВАШИХ ЭКРАНОВ
 import 'ui/focus_screen.dart'; 
+import 'ui/shop_screen.dart';
 
 // =====================================================
-// НАСТРОЙКИ (Вставь свои ключи сюда)
+// НАСТРОЙКИ
 // =====================================================
 const String supabaseUrl = 'https://irjwemssyigrdxswiqhl.supabase.co';
 const String supabaseAnonKey = 'sb_publishable_lEVC9vjLmuh9DtEHrQaegA_HWi0PrUu';
@@ -55,17 +55,17 @@ class MyApp extends StatelessWidget {
 
     return baseTheme.copyWith(
       textTheme: GoogleFonts.outfitTextTheme(baseTheme.textTheme),
-      scaffoldBackgroundColor: const Color(0xFF121212),
+      scaffoldBackgroundColor: const Color(0xFF0F0F13), // Очень темный фон
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF1E1E1E),
+        backgroundColor: Color(0xFF1A1A24),
         elevation: 0,
         centerTitle: true,
       ),
       cardTheme: CardThemeData(
-        elevation: 4,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        color: const Color(0xFF1E1E1E),
-        surfaceTintColor: Colors.deepPurple,
+        elevation: 8,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        color: const Color(0xFF1E1E2C),
+        surfaceTintColor: Colors.transparent,
       ),
     );
   }
@@ -96,7 +96,7 @@ class AuthGate extends StatelessWidget {
 }
 
 // =====================================================
-// AUTH SCREEN
+// AUTH SCREEN (Красивый вход)
 // =====================================================
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -140,66 +140,85 @@ class _AuthScreenState extends State<AuthScreen> {
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF2E0249), Color(0xFF000000)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF450a8c), Color(0xFF000000)],
           ),
         ),
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(32),
             child: Column(
               children: [
-                const Icon(Icons.shield, size: 80, color: Colors.deepPurpleAccent),
-                const SizedBox(height: 20),
-                Text(
-                  'RPG TRACKER',
-                  style: GoogleFonts.outfit(fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: 2),
-                ),
-                const SizedBox(height: 40),
-                TextField(
-                  controller: _emailCtrl,
-                  decoration: InputDecoration(
-                    labelText: 'Email',
-                    filled: true,
-                    fillColor: Colors.white10,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.1),
+                    border: Border.all(color: Colors.white24),
                   ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _passCtrl,
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    labelText: 'Пароль',
-                    filled: true,
-                    fillColor: Colors.white10,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
+                  child: const Icon(Icons.shield_moon, size: 60, color: Colors.amberAccent),
                 ),
                 const SizedBox(height: 24),
+                Text(
+                  'RPG TRACKER',
+                  style: GoogleFonts.outfit(fontSize: 36, fontWeight: FontWeight.w900, letterSpacing: 3, color: Colors.white),
+                ),
+                Text(
+                  'Преврати дела в игру',
+                  style: GoogleFonts.outfit(fontSize: 16, color: Colors.white54),
+                ),
+                const SizedBox(height: 48),
+                _buildTextField(_emailCtrl, 'Email', Icons.email_outlined),
+                const SizedBox(height: 16),
+                _buildTextField(_passCtrl, 'Пароль', Icons.lock_outline, isObscure: true),
+                const SizedBox(height: 32),
                 SizedBox(
                   width: double.infinity,
-                  height: 50,
+                  height: 56,
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _submit,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.deepPurpleAccent,
+                      backgroundColor: const Color(0xFF6C63FF),
                       foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      elevation: 8,
+                      shadowColor: const Color(0xFF6C63FF).withOpacity(0.5),
                     ),
                     child: _isLoading 
                       ? const CircularProgressIndicator(color: Colors.white) 
-                      : Text(_isLogin ? 'ВОЙТИ' : 'РЕГИСТРАЦИЯ', style: const TextStyle(fontWeight: FontWeight.bold)),
+                      : Text(_isLogin ? 'НАЧАТЬ ИГРУ' : 'СОЗДАТЬ ГЕРОЯ', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
                 ),
+                const SizedBox(height: 16),
                 TextButton(
                   onPressed: () => setState(() => _isLogin = !_isLogin),
-                  child: Text(_isLogin ? 'Нет аккаунта? Создать' : 'Есть аккаунт? Войти'),
+                  child: Text(
+                    _isLogin ? 'Нет аккаунта? Создать' : 'Есть аккаунт? Войти',
+                    style: const TextStyle(color: Colors.white70),
+                  ),
                 )
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildTextField(TextEditingController controller, String label, IconData icon, {bool isObscure = false}) {
+    return TextField(
+      controller: controller,
+      obscureText: isObscure,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(color: Colors.white60),
+        prefixIcon: Icon(icon, color: Colors.white60),
+        filled: true,
+        fillColor: Colors.white.withOpacity(0.08),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF6C63FF), width: 2)),
       ),
     );
   }
@@ -234,7 +253,6 @@ class _HomeScreenState extends State<HomeScreen> {
       // 1. Загрузка профиля
       var profileData = await supabase.from('profiles').select().eq('id', userId).maybeSingle();
       
-      // Если профиля нет (триггер не сработал), создадим его
       if (profileData == null) {
         await supabase.from('profiles').insert({'id': userId});
         profileData = await supabase.from('profiles').select().eq('id', userId).single();
@@ -264,15 +282,12 @@ class _HomeScreenState extends State<HomeScreen> {
     if (task['is_completed'] == true) return;
 
     try {
-      // Оптимистичное обновление UI
       setState(() {
         task['is_completed'] = true;
       });
 
-      // Обновляем в БД
       await supabase.from('tasks').update({'is_completed': true}).eq('id', task['id']);
 
-      // Логика награды
       final diff = task['difficulty'] ?? 'easy';
       int xpReward = diff == 'hard' ? 50 : (diff == 'medium' ? 25 : 10);
       int goldReward = diff == 'hard' ? 30 : (diff == 'medium' ? 15 : 5);
@@ -282,22 +297,19 @@ class _HomeScreenState extends State<HomeScreen> {
       int currentGold = (_profile!['gold'] as int) + goldReward;
       bool leveledUp = false;
 
-      // Level Up Logic
       int finalXp = currentXp;
-      if (currentXp >= 100) {
-        finalXp = currentXp - 100;
+      while (finalXp >= 100) {
+        finalXp -= 100;
         currentLevel++;
         leveledUp = true;
       }
 
-      // Обновляем профиль в БД
       await supabase.from('profiles').update({
         'xp': finalXp,
         'level': currentLevel,
         'gold': currentGold
       }).eq('id', supabase.auth.currentUser!.id);
 
-      // Обновляем локальный стейт
       setState(() {
         _profile!['xp'] = finalXp;
         _profile!['level'] = currentLevel;
@@ -307,14 +319,15 @@ class _HomeScreenState extends State<HomeScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(leveledUp ? '🎉 НОВЫЙ УРОВЕНЬ! +$xpReward XP' : '✅ Задача выполнена! +$xpReward XP'),
-            backgroundColor: leveledUp ? Colors.amber : Colors.green,
+            content: Text(leveledUp ? '🎉 LEVEL UP! Вы достигли уровня $currentLevel' : '✅ Квест завершен! +$xpReward XP'),
+            backgroundColor: leveledUp ? Colors.amber[700] : const Color(0xFF00C853),
             behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
         );
       }
     } catch (e) {
-      _loadData(); // Откат при ошибке
+      _loadData();
     }
   }
 
@@ -337,35 +350,27 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // === APP BAR С КНОПКОЙ ФОКУСА ===
       appBar: AppBar(
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.shield_moon, color: Colors.deepPurpleAccent),
-            const SizedBox(width: 8),
-            Text('RPG Tracker', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+            Text('RPG TRACKER', style: GoogleFonts.outfit(fontWeight: FontWeight.w900, letterSpacing: 1, color: Colors.white)),
           ],
         ),
         actions: [
-          // КНОПКА ФОКУСА
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.deepPurple.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.timer_outlined, color: Colors.deepPurpleAccent),
-              tooltip: 'Режим Фокуса',
-              onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const FocusScreen()));
-              },
-            ),
-          ),
-          const SizedBox(width: 8),
+          _buildActionButton(Icons.timer_outlined, Colors.deepPurpleAccent, () async {
+             // 1. Добавили async, чтобы использовать await
+             // 2. Ждем, пока экран закроется
+             await Navigator.push(context, MaterialPageRoute(builder: (_) => const FocusScreen()));
+             // 3. Сразу после возвращения обновляем данные с сервера
+             _loadData(); 
+          }),
+          _buildActionButton(Icons.storefront, Colors.amber, () async {
+             await Navigator.push(context, MaterialPageRoute(builder: (_) => const ShopScreen()));
+             _loadData();
+          }),
           IconButton(
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.logout, color: Colors.white54),
             onPressed: () => supabase.auth.signOut(),
           ),
           const SizedBox(width: 8),
@@ -376,51 +381,77 @@ class _HomeScreenState extends State<HomeScreen> {
           ? const Center(child: CircularProgressIndicator()) 
           : RefreshIndicator(
               onRefresh: _loadData,
+              color: Colors.deepPurpleAccent,
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                 children: [
                   if (_profile != null) HeroCard(profile: _profile!),
-                  const SizedBox(height: 24),
-                  Text(
-                    'АКТИВНЫЕ КВЕСТЫ',
-                    style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.grey),
+                  const SizedBox(height: 30),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8, bottom: 10),
+                    child: Text(
+                      'ЖУРНАЛ КВЕСТОВ',
+                      style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white38, letterSpacing: 1.5),
+                    ),
                   ),
-                  const SizedBox(height: 12),
                   if (_tasks.isEmpty)
                     _buildEmptyState()
                   else
                     ..._tasks.map((t) => TaskItem(task: t, onComplete: () => _completeTask(t))),
+                  const SizedBox(height: 80), // Отступ под кнопку
                 ],
               ),
             ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addTask,
-        backgroundColor: Colors.deepPurpleAccent,
-        icon: const Icon(Icons.add_task, color: Colors.white),
+        backgroundColor: const Color(0xFF6C63FF),
+        elevation: 10,
+        icon: const Icon(Icons.add, color: Colors.white),
         label: const Text('Новый квест', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+      ),
+    );
+  }
+
+  Widget _buildActionButton(IconData icon, Color color, VoidCallback onTap) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: IconButton(
+        icon: Icon(icon, color: color),
+        onPressed: onTap,
       ),
     );
   }
 
   Widget _buildEmptyState() {
     return Center(
-      child: Column(
-        children: [
-          const SizedBox(height: 40),
-          Icon(Icons.bedtime_outlined, size: 64, color: Colors.white.withOpacity(0.1)),
-          const SizedBox(height: 16),
-          Text(
-            'Журнал заданий пуст',
-            style: GoogleFonts.outfit(fontSize: 18, color: Colors.grey),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.only(top: 40),
+        child: Column(
+          children: [
+            Icon(Icons.assignment_late_outlined, size: 64, color: Colors.white.withOpacity(0.1)),
+            const SizedBox(height: 16),
+            Text(
+              'Заданий нет',
+              style: GoogleFonts.outfit(fontSize: 18, color: Colors.grey),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Самое время взять новый квест!',
+              style: TextStyle(color: Colors.grey),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 // =====================================================
-// HERO CARD (КРАСИВАЯ)
+// HERO CARD (ОБНОВЛЕННАЯ С HP)
 // =====================================================
 class HeroCard extends StatelessWidget {
   final Map<String, dynamic> profile;
@@ -430,83 +461,157 @@ class HeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final level = profile['level'] ?? 1;
     final xp = profile['xp'] ?? 0;
+    final hp = profile['hp'] ?? 100; // Добавили HP
     final gold = profile['gold'] ?? 0;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6200EA), Color(0xFFB388FF)], // Красивый фиолетовый градиент
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: const Color(0xFF232334),
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withOpacity(0.05)),
         boxShadow: [
-          BoxShadow(color: Colors.deepPurple.withOpacity(0.5), blurRadius: 20, offset: const Offset(0, 10)),
+          BoxShadow(color: Colors.black.withOpacity(0.4), blurRadius: 20, offset: const Offset(0, 10)),
         ],
       ),
       child: Column(
         children: [
+          // ВЕРХНЯЯ ЧАСТЬ: Аватар, Имя, Золото
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Аватар уровня
+              // Аватар
               Container(
-                width: 60,
-                height: 60,
+                width: 70,
+                height: 70,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
+                  color: const Color(0xFF3D3D5C),
+                  border: Border.all(color: Colors.amber, width: 2),
+                  boxShadow: [
+                    BoxShadow(color: Colors.amber.withOpacity(0.3), blurRadius: 15),
+                  ],
                 ),
                 child: Center(
-                  child: Text('$level', style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)),
+                  child: Text('$level', style: GoogleFonts.outfit(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.amber)),
                 ),
               ),
-              const SizedBox(width: 16),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Искатель Приключений', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14)),
-                  Text('Уровень $level', style: GoogleFonts.outfit(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
-                ],
+              const SizedBox(width: 20),
+              // Инфо
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Герой', style: GoogleFonts.outfit(color: Colors.white54, fontSize: 14)),
+                    const SizedBox(height: 4),
+                    Text('Уровень $level', style: GoogleFonts.outfit(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                  ],
+                ),
               ),
-              const Spacer(),
-              Column(
-                children: [
-                  const Icon(Icons.monetization_on, color: Colors.amber, size: 28),
-                  Text('$gold', style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold)),
-                ],
+              // Золото
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.amber.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.amber.withOpacity(0.3)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.monetization_on, color: Colors.amber, size: 20),
+                    const SizedBox(width: 6),
+                    Text('$gold', style: GoogleFonts.outfit(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 16)),
+                  ],
+                ),
               )
             ],
           ),
-          const SizedBox(height: 20),
-          // XP Bar
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('XP Прогресс', style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 12)),
-              Text('$xp / 100', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-            ],
+          const SizedBox(height: 24),
+          
+          // СТАТИСТИКА: HP
+          _buildStatBar(
+            label: "Здоровье",
+            value: hp,
+            max: 100,
+            color: Colors.redAccent,
+            icon: Icons.favorite,
           ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: LinearProgressIndicator(
-              value: xp / 100,
-              minHeight: 10,
-              backgroundColor: Colors.black26,
-              valueColor: const AlwaysStoppedAnimation(Colors.amberAccent),
-            ),
+          const SizedBox(height: 16),
+          // СТАТИСТИКА: XP
+          _buildStatBar(
+            label: "Опыт",
+            value: xp,
+            max: 100,
+            color: Colors.blueAccent,
+            icon: Icons.bolt,
           ),
         ],
       ),
     );
   }
+
+  Widget _buildStatBar({
+    required String label, 
+    required int value, 
+    required int max, 
+    required Color color, 
+    required IconData icon
+  }) {
+    double progress = (value / max).clamp(0.0, 1.0);
+    
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 14, color: color.withOpacity(0.8)),
+                const SizedBox(width: 6),
+                Text(label, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+              ],
+            ),
+            Text('$value / $max', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Stack(
+          children: [
+            // Фон бара
+            Container(
+              height: 12,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: const Color(0xFF161621),
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
+            // Заполнение
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return Container(
+                  height: 12,
+                  width: constraints.maxWidth * progress,
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(6),
+                    boxShadow: [
+                      BoxShadow(color: color.withOpacity(0.4), blurRadius: 6, offset: const Offset(0, 2)),
+                    ],
+                  ),
+                );
+              }
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 // =====================================================
-// TASK ITEM
+// TASK ITEM (КАРТОЧКА КВЕСТА)
 // =====================================================
 class TaskItem extends StatelessWidget {
   final Map<String, dynamic> task;
@@ -522,59 +627,75 @@ class TaskItem extends StatelessWidget {
     Color diffColor;
     String diffText;
     switch(difficulty) {
-      case 'hard': diffColor = Colors.redAccent; diffText = 'СЛОЖНО'; break;
-      case 'medium': diffColor = Colors.orangeAccent; diffText = 'СРЕДНЕ'; break;
-      default: diffColor = Colors.greenAccent; diffText = 'ЛЕГКО'; break;
+      case 'hard': diffColor = const Color(0xFFFF5252); diffText = 'HARD'; break;
+      case 'medium': diffColor = const Color(0xFFFFAB40); diffText = 'MEDIUM'; break;
+      default: diffColor = const Color(0xFF69F0AE); diffText = 'EASY'; break;
     }
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(16),
+        color: const Color(0xFF2A2A3D),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white.withOpacity(0.05)),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 8, offset: const Offset(0, 4)),
+        ],
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: GestureDetector(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
           onTap: isDone ? null : onComplete,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: isDone ? Colors.green : Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: isDone ? Colors.green : Colors.grey, width: 2),
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                // Чекбокс
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: isDone ? Colors.green : Colors.transparent,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: isDone ? Colors.green : Colors.grey.withOpacity(0.5), width: 2),
+                  ),
+                  child: isDone ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
+                ),
+                const SizedBox(width: 16),
+                // Текст
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        task['title'] ?? '',
+                        style: GoogleFonts.outfit(
+                          fontSize: 16,
+                          fontWeight: isDone ? FontWeight.normal : FontWeight.w600,
+                          decoration: isDone ? TextDecoration.lineThrough : null,
+                          color: isDone ? Colors.white38 : Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      // Тег сложности
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: diffColor.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          diffText,
+                          style: TextStyle(color: diffColor, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.5),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            child: isDone ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
-          ),
-        ),
-        title: Text(
-          task['title'] ?? '',
-          style: GoogleFonts.outfit(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            decoration: isDone ? TextDecoration.lineThrough : null,
-            color: isDone ? Colors.grey : Colors.white,
-          ),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: diffColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  diffText,
-                  style: TextStyle(color: diffColor, fontSize: 10, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
           ),
         ),
       ),
@@ -598,48 +719,74 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: const Color(0xFF252525),
-      title: Text('Новый Квест', style: GoogleFonts.outfit(color: Colors.white)),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _controller,
-            style: const TextStyle(color: Colors.white),
-            decoration: const InputDecoration(
-              hintText: 'Что нужно сделать?',
-              hintStyle: TextStyle(color: Colors.grey),
-              enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey)),
+    return Dialog(
+      backgroundColor: const Color(0xFF232334),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Новый Квест', style: GoogleFonts.outfit(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 24),
+            TextField(
+              controller: _controller,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                hintText: 'Что нужно сделать?',
+                hintStyle: TextStyle(color: Colors.grey[600]),
+                filled: true,
+                fillColor: Colors.black12,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          DropdownButtonFormField<String>(
-            value: _difficulty,
-            dropdownColor: const Color(0xFF252525),
-            style: const TextStyle(color: Colors.white),
-            items: const [
-              DropdownMenuItem(value: 'easy', child: Text('Легко (+10 XP)')),
-              DropdownMenuItem(value: 'medium', child: Text('Средне (+25 XP)')),
-              DropdownMenuItem(value: 'hard', child: Text('Сложно (+50 XP)')),
-            ],
-            onChanged: (v) => setState(() => _difficulty = v!),
-            decoration: const InputDecoration(labelText: 'Сложность', labelStyle: TextStyle(color: Colors.grey)),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Отмена')),
-        ElevatedButton(
-          onPressed: () {
-            if (_controller.text.isNotEmpty) {
-              Navigator.pop(context, {'title': _controller.text, 'difficulty': _difficulty});
-            }
-          },
-          style: ElevatedButton.styleFrom(backgroundColor: Colors.deepPurpleAccent),
-          child: const Text('Создать', style: TextStyle(color: Colors.white)),
+            const SizedBox(height: 20),
+            DropdownButtonFormField<String>(
+              value: _difficulty,
+              dropdownColor: const Color(0xFF2A2A3D),
+              style: GoogleFonts.outfit(color: Colors.white),
+              items: const [
+                DropdownMenuItem(value: 'easy', child: Text('🟢 Легко (+10 XP)')),
+                DropdownMenuItem(value: 'medium', child: Text('🟠 Средне (+25 XP)')),
+                DropdownMenuItem(value: 'hard', child: Text('🔴 Сложно (+50 XP)')),
+              ],
+              onChanged: (v) => setState(() => _difficulty = v!),
+              decoration: InputDecoration(
+                labelText: 'Сложность', 
+                labelStyle: TextStyle(color: Colors.grey[400]),
+                filled: true,
+                fillColor: Colors.black12,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+              ),
+            ),
+            const SizedBox(height: 30),
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context), 
+                    child: const Text('Отмена', style: TextStyle(color: Colors.grey)),
+                  ),
+                ),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      if (_controller.text.isNotEmpty) {
+                        Navigator.pop(context, {'title': _controller.text, 'difficulty': _difficulty});
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF6C63FF),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: const Text('Создать', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
